@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}StockSentiment — News Sentiment vs. Stock Price{% endblock %}
+
+{% block content %}
+<div class="hero text-center">
+    <div class="container">
+        <span class="badge rounded-pill text-bg-secondary mb-3 px-3 py-2">
+            Sentiment analysis &times; price correlation
+        </span>
+        <h1>Does the news actually move the stock?</h1>
+        <p class="lead text-muted fs-5">
+            Enter a ticker and a date range. We'll scrape recent headlines, score their
+            sentiment, and check how closely it lines up with next-day price moves.
+        </p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            {% if error %}
+            <div class="alert alert-danger" role="alert">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <div class="card hero-card shadow-lg">
+                <div class="card-body p-4 p-md-5">
+                    <form id="analyze-form" action="/analyze" method="post">
+                        <div class="mb-3">
+                            <label for="ticker" class="form-label fw-semibold">Stock Ticker</label>
+                            <input
+                                class="form-control form-control-lg text-uppercase"
+                                type="text"
+                                id="ticker"
+                                name="ticker"
+                                placeholder="e.g. AAPL"
+                                autocomplete="off"
+                                required
+                            >
+                            <div class="ticker-chips mt-2">
+                                {% for symbol in example_tickers %}
+                                <button type="button" class="ticker-chip" data-ticker="{{ symbol }}">
+                                    {{ symbol }}
+                                </button>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-sm-6">
+                                <label for="start_date" class="form-label fw-semibold">Start Date</label>
+                                <input
+                                    class="form-control"
+                                    type="date"
+                                    id="start_date"
+                                    name="start_date"
+                                    required
+                                >
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="end_date" class="form-label fw-semibold">End Date</label>
+                                <input
+                                    class="form-control"
+                                    type="date"
+                                    id="end_date"
+                                    name="end_date"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg fw-semibold">
+                                Analyze Sentiment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="row text-center text-muted small mt-4 g-3">
+                <div class="col-4">
+                    <div class="fw-semibold text-body">Headline scraping</div>
+                    Live from Yahoo Finance RSS
+                </div>
+                <div class="col-4">
+                    <div class="fw-semibold text-body">Dual sentiment engines</div>
+                    VADER &amp; TextBlob
+                </div>
+                <div class="col-4">
+                    <div class="fw-semibold text-body">Price correlation</div>
+                    Next-day movement vs. sentiment
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="loading-overlay" class="loading-overlay d-none" role="status" aria-live="polite">
+    <div class="spinner-border" style="width: 3rem; height: 3rem; color: inherit;" aria-hidden="true"></div>
+    <div class="fs-5 fw-semibold">Scraping headlines and crunching numbers&hellip;</div>
+    <div class="text-muted small">This can take a few seconds while we pull prices and news.</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/index.js') }}"></script>
+{% endblock %}

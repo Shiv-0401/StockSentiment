@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}StockSentiment — {{ ticker }} Results{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-4">
+        <h1 class="fw-bold">{{ ticker }}</h1>
+        <p class="text-muted">
+            {{ start_date }} to {{ end_date }} &middot; {{ headline_count }} headlines analyzed
+        </p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+
+            <!-- Prediction indicator -->
+            <div class="card shadow-sm text-center mb-4 prediction-card prediction-{{ prediction.direction }}">
+                <div class="card-body py-5">
+                    <h2 class="text-muted mb-3 h6 text-uppercase" style="letter-spacing: .08em;">
+                        Sentiment-Based Signal
+                    </h2>
+                    <div class="prediction-indicator">
+                        {% if prediction.direction == 'up' %}
+                        &#9650; BULLISH
+                        {% elif prediction.direction == 'down' %}
+                        &#9660; BEARISH
+                        {% else %}
+                        &#9679; NEUTRAL
+                        {% endif %}
+                    </div>
+                    <p class="text-muted mb-0 mt-2">
+                        Confidence: <strong class="text-capitalize">{{ prediction.confidence }}</strong>
+                        &middot; based on {{ latest_date }}'s average sentiment ({{ latest_compound }})
+                    </p>
+                    <p class="text-muted small mt-3 mb-0">
+                        This is a simple statistical signal from headline sentiment, not financial advice.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Correlation stats -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h4 class="fw-semibold mb-4">Sentiment &harr; Price Correlation</h4>
+                    <div class="row g-3 text-center">
+                        <div class="col-6 col-md-3">
+                            <div class="stat-value">
+                                {% if correlation_coefficient is not none %}{{ correlation_coefficient }}{% else %}n/a{% endif %}
+                            </div>
+                            <div class="stat-label">Correlation (r)</div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="stat-value">
+                                {% if p_value is not none %}{{ p_value }}{% else %}n/a{% endif %}
+                            </div>
+                            <div class="stat-label">p-value</div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="stat-value">{{ sample_size }}</div>
+                            <div class="stat-label">Trading days sampled</div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="stat-value">
+                                {% if avg_sentiment_before_up is not none %}{{ avg_sentiment_before_up }}{% else %}n/a{% endif %}
+                                /
+                                {% if avg_sentiment_before_down is not none %}{{ avg_sentiment_before_down }}{% else %}n/a{% endif %}
+                            </div>
+                            <div class="stat-label">Avg. sentiment before up / down days</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sentiment vs price chart -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h4 class="fw-semibold mb-3">Sentiment Timeline vs. Price</h4>
+                    <img src="{{ sentiment_price_chart }}" class="chart-image" alt="Sentiment vs. price over time">
+                </div>
+            </div>
+
+            <!-- Correlation heatmap -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h4 class="fw-semibold mb-3">Correlation Heatmap</h4>
+                    <img src="{{ correlation_heatmap }}" class="chart-image" alt="Correlation heatmap">
+                </div>
+            </div>
+
+            <!-- Sentiment distribution -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h4 class="fw-semibold mb-3">Headline Sentiment Distribution</h4>
+                    <img src="{{ sentiment_distribution_chart }}" class="chart-image" alt="Sentiment distribution histogram">
+                </div>
+            </div>
+
+            <!-- Top headlines -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <h5 class="fw-semibold mb-3 text-score-strong">Most Bullish Headlines</h5>
+                            <ul class="headline-list list-unstyled mb-0">
+                                {% for h in top_bullish %}
+                                <li>
+                                    <a href="{{ h.link }}" target="_blank" rel="noopener noreferrer">{{ h.title }}</a>
+                                    <span class="badge bg-score-strong text-dark ms-1">{{ h.compound_score }}</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <h5 class="fw-semibold mb-3 text-score-weak">Most Bearish Headlines</h5>
+                            <ul class="headline-list list-unstyled mb-0">
+                                {% for h in top_bearish %}
+                                <li>
+                                    <a href="{{ h.link }}" target="_blank" rel="noopener noreferrer">{{ h.title }}</a>
+                                    <span class="badge bg-score-weak text-dark ms-1">{{ h.compound_score }}</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="/" class="btn btn-outline-secondary flex-fill">Analyze Another Ticker</a>
+                <a href="/history" class="btn btn-outline-secondary flex-fill">View History</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
