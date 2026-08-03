@@ -25,7 +25,19 @@ from textblob import TextBlob
 
 
 def _ensure_vader_lexicon():
-    """Download VADER's lexicon on first use if it isn't already present."""
+    """Download VADER's lexicon on first use if it isn't already present.
+
+    Checks NLTK's local data directory for the VADER lexicon and fetches
+    it quietly (no progress output) if it can't be found. Called once at
+    import time so downstream calls to `analyze_headline` never hit a
+    missing-lexicon error.
+
+    Args:
+        None.
+
+    Returns:
+        None. Has the side effect of downloading the lexicon to disk.
+    """
     try:
         nltk.data.find("sentiment/vader_lexicon.zip")
     except LookupError:
@@ -42,6 +54,10 @@ _vader = SentimentIntensityAnalyzer()
 def analyze_headline(text):
     """
     Score a single piece of text with both VADER and TextBlob.
+
+    Args:
+        text (str): The headline (or any short text) to score. `None` or
+            an empty string is treated as empty text rather than raising.
 
     Returns:
         {
@@ -75,9 +91,16 @@ def analyze_headline(text):
 def analyze_headlines(headlines):
     """
     Score a list of headline dicts (as produced by scraper.fetch_headlines,
-    each with at least a "title" key). Returns a new list of dicts — the
-    original headline fields plus the sentiment fields from
-    analyze_headline() merged in.
+    each with at least a "title" key).
+
+    Args:
+        headlines (list[dict]): Headline records to score. Each dict must
+            have at least a "title" key; any other keys (e.g. "published",
+            "url") are preserved unchanged in the output.
+
+    Returns:
+        list[dict]: A new list of dicts — the original headline fields
+        plus the sentiment fields from `analyze_headline()` merged in.
     """
     scored = []
     for headline in headlines:
@@ -87,8 +110,18 @@ def analyze_headlines(headlines):
 
 
 def _date_only(iso_timestamp):
-    """Extract just the YYYY-MM-DD date portion from an ISO-8601 timestamp,
-    tolerating a missing/malformed value by falling back to today's date."""
+    """Extract just the YYYY-MM-DD date portion from an ISO-8601 timestamp.
+
+    Tolerates a missing value (falls back to today's UTC date) or a
+    malformed one (falls back to the first 10 characters of the string).
+
+    Args:
+        iso_timestamp (str): An ISO-8601 timestamp string, e.g.
+            "2024-01-05T14:30:00". May be `None` or empty.
+
+    Returns:
+        str: The date portion in "YYYY-MM-DD" form.
+    """
     if not iso_timestamp:
         return datetime.utcnow().date().isoformat()
     try:
@@ -102,7 +135,14 @@ def aggregate_daily_sentiment(scored_headlines):
     Group scored headlines by calendar date (based on their "published"
     timestamp) and average each sentiment dimension per day.
 
-    Returns a list of dicts, sorted oldest-to-newest:
+    Args:
+        scored_headlines (list[dict]): Headlines already scored by
+            `analyze_headline`/`analyze_headlines`, each expected to have
+            "published", "compound_score", "vader_positive",
+            "vader_negative", and "vader_neutral" keys.
+
+    Returns:
+        list[dict]: One entry per calendar date, sorted oldest-to-newest:
         {
             "date": "YYYY-MM-DD",
             "avg_compound": float,
