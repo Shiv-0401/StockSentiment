@@ -1,0 +1,29 @@
+{# Overall accuracy stats card — shared by history.html and accuracy.html.
+   Expects `accuracy` in context: {"overall": {...}, "by_ticker": [...]}. #}
+<div class="card shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h4 class="fw-semibold mb-4">Prediction Accuracy</h4>
+        <div class="row g-3 text-center">
+            <div class="col-6 col-md-4">
+                <div class="stat-value">
+                    {% if accuracy.overall.accuracy_pct is not none %}{{ accuracy.overall.accuracy_pct }}%{% else %}n/a{% endif %}
+                </div>
+                <div class="stat-label">Overall accuracy</div>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="stat-value">{{ accuracy.overall.correct }}</div>
+                <div class="stat-label">Correct predictions</div>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="stat-value">{{ accuracy.overall.total }}</div>
+                <div class="stat-label">Resolved predictions scored</div>
+            </div>
+        </div>
+        {% if accuracy.overall.total == 0 %}
+        <p class="text-muted small mb-0 mt-3">
+            No resolved predictions yet — run /analyze again for a ticker once a day has passed
+            since its last run, so the next day's actual price move can be checked against it.
+        </p>
+        {% endif %}
+    </div>
+</div>

@@ -47,6 +47,8 @@ def _run_pipeline(ticker, start_date, end_date):
     daily_sentiment = aggregate_daily_sentiment(scored_headlines)
 
     price_df, _price_path = get_price_data(ticker, start_date, end_date)
+    db.resolve_pending_predictions(ticker, price_df)
+
     correlation = correlate_sentiment_with_price(daily_sentiment, price_df)
     prediction = predict_next_move(correlation["latest_compound"], correlation["correlation_coefficient"])
 
@@ -71,6 +73,7 @@ def _run_pipeline(ticker, start_date, end_date):
         "avg_sentiment_before_down": correlation["avg_sentiment_before_down"],
         "latest_compound": correlation["latest_compound"],
         "latest_date": correlation["latest_date"],
+        "latest_close": correlation["latest_close"],
         "prediction": prediction,
         "sentiment_price_chart": sentiment_price_chart,
         "correlation_heatmap": correlation_heatmap,
@@ -121,6 +124,8 @@ def analyze():
         p_value=context["p_value"],
         latest_compound=context["latest_compound"],
         prediction=context["prediction"],
+        latest_date=context["latest_date"],
+        latest_close=context["latest_close"],
     )
 
     return render_template("results.html", **context)
@@ -130,7 +135,15 @@ def analyze():
 def history():
     """List every past analysis, most recent first."""
     analyses = db.list_analyses()
-    return render_template("history.html", analyses=analyses)
+    accuracy = db.get_accuracy_stats()
+    return render_template("history.html", analyses=analyses, accuracy=accuracy)
+
+
+@app.route("/accuracy", methods=["GET"])
+def accuracy():
+    """Show how often past predictions matched the actual next-day price move."""
+    accuracy = db.get_accuracy_stats()
+    return render_template("accuracy.html", accuracy=accuracy)
 
 
 if __name__ == "__main__":

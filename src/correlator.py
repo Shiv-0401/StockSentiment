@@ -61,6 +61,7 @@ def correlate_sentiment_with_price(daily_sentiment, price_df):
             "avg_sentiment_before_down": float | None,
             "latest_compound": float,
             "latest_date": str,
+            "latest_close": float,
         }
     `correlation_coefficient`/`p_value` are None when there isn't enough
     overlapping, non-constant data to compute a meaningful Pearson r.
@@ -104,6 +105,7 @@ def correlate_sentiment_with_price(daily_sentiment, price_df):
         "avg_sentiment_before_down": avg_sentiment_before_down,
         "latest_compound": round(float(latest_row["avg_compound"]), 4),
         "latest_date": latest_row["Date"],
+        "latest_close": round(float(latest_row["Close"]), 4),
     }
 
 

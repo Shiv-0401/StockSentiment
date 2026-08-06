@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}StockSentiment — Accuracy{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-4">
+        <h1 class="fw-bold">Prediction Accuracy</h1>
+        <p class="text-muted">
+            How often the sentiment-based prediction (up/down) matched the actual next trading
+            day's price move, across every analysis that's had time to resolve.
+        </p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            {% include "_accuracy_card.html" %}
+
+            <div class="card shadow-sm">
+                <div class="card-body p-0">
+                    <div class="p-4 pb-0">
+                        <h4 class="fw-semibold">By Ticker</h4>
+                    </div>
+                    {% if accuracy.by_ticker %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">Ticker</th>
+                                    <th class="text-end">Correct</th>
+                                    <th class="text-end">Scored</th>
+                                    <th class="text-end pe-4">Accuracy</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in accuracy.by_ticker %}
+                                <tr>
+                                    <td class="ps-4 fw-semibold">{{ row.ticker }}</td>
+                                    <td class="text-end">{{ row.correct }}</td>
+                                    <td class="text-end">{{ row.total }}</td>
+                                    <td class="text-end pe-4">
+                                        {% if row.accuracy_pct is not none %}{{ row.accuracy_pct }}%{% else %}n/a{% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted py-5">
+                        No resolved predictions yet. <a href="/">Run an analysis</a>, then run it
+                        again for the same ticker after the next trading day to see it scored here.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
