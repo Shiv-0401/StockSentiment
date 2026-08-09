@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}StockSentiment — {{ ticker }} Prediction{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-4">
+        <h1 class="fw-bold">{{ ticker }}</h1>
+        <p class="text-muted">
+            Model prediction as of {{ as_of_date }} close (${{ as_of_close }})
+        </p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+
+            <!-- Prediction indicator -->
+            <div class="card shadow-sm text-center mb-4 prediction-card prediction-{{ direction|lower }}">
+                <div class="card-body py-5">
+                    <h2 class="text-muted mb-3 h6 text-uppercase" style="letter-spacing: .08em;">
+                        Model Prediction — Next Trading Day
+                    </h2>
+                    <div class="prediction-indicator mb-2">
+                        {% if direction == 'UP' %}
+                        &#9650; UP
+                        {% else %}
+                        &#9660; DOWN
+                        {% endif %}
+                    </div>
+                    <p class="text-muted mb-0">
+                        {{ probability_pct }}% probability &middot;
+                        Confidence: <strong>{{ confidence }}</strong>
+                    </p>
+
+                    {% include "_gauge.html" %}
+
+                    <p class="text-muted small mt-3 mb-0">
+                        Model output from historical price/technical/sentiment patterns — not financial advice.
+                    </p>
+                </div>
+            </div>
+
+            <!-- SHAP explanation -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h4 class="fw-semibold mb-1">What Drove This Prediction</h4>
+                    <p class="text-muted small mb-4">
+                        SHAP contribution of each feature toward an <span class="text-score-strong">up</span> (right)
+                        or <span class="text-score-weak">down</span> (left) call, for today's reading only.
+                    </p>
+                    {% for item in shap_top %}
+                    <div class="shap-row">
+                        <div class="shap-feature-name" title="{{ item.feature }}">{{ item.feature.replace('_', ' ') }}</div>
+                        <div class="shap-track">
+                            {% set width_pct = (item.shap_value | abs) / shap_max_abs * 50 %}
+                            {% if item.shap_value >= 0 %}
+                            <div class="shap-bar positive" style="width: {{ width_pct }}%;"></div>
+                            {% else %}
+                            <div class="shap-bar negative" style="width: {{ width_pct }}%;"></div>
+                            {% endif %}
+                        </div>
+                        <div class="shap-value">{{ "%+.4f"|format(item.shap_value) }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Backtest summary -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h4 class="fw-semibold mb-1">Backtested Accuracy</h4>
+                    <p class="text-muted small mb-4">
+                        How this model performed on {{ backtest.ticker }}'s held-out test set — the most recent
+                        20% of trading days, never used during training.
+                    </p>
+                    <div class="row g-3 text-center mb-4">
+                        <div class="col-6 col-md-3">
+                            <div class="stat-value">{{ backtest.overall_accuracy_pct }}%</div>
+                            <div class="stat-label">Backtest accuracy</div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="stat-value">{{ backtest.overall_correct }}/{{ backtest.overall_total }}</div>
+                            <div class="stat-label">Correct predictions</div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="stat-value">{{ model_test_metrics.auc_roc }}</div>
+                            <div class="stat-label">Model AUC-ROC</div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="stat-value">{{ backtest.trading_simulation.total_return_pct }}%</div>
+                            <div class="stat-label">Sim. return (long/short)</div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive mb-4">
+                        <table class="table table-sm text-center align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>Predicted UP</th>
+                                    <th>Predicted DOWN</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th class="text-muted">Actual UP</th>
+                                    <td class="text-score-strong fw-semibold">{{ backtest.confusion_matrix.true_positive }}</td>
+                                    <td class="text-score-weak">{{ backtest.confusion_matrix.false_negative }}</td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">Actual DOWN</th>
+                                    <td class="text-score-weak">{{ backtest.confusion_matrix.false_positive }}</td>
+                                    <td class="text-score-strong fw-semibold">{{ backtest.confusion_matrix.true_negative }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% if backtest.cumulative_accuracy_chart %}
+                    <img src="{{ backtest.cumulative_accuracy_chart }}" class="chart-image mb-4" alt="Cumulative backtest accuracy">
+                    {% endif %}
+                    {% if backtest.equity_curve_chart %}
+                    <img src="{{ backtest.equity_curve_chart }}" class="chart-image" alt="Backtest trading simulation equity curve">
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="/" class="btn btn-outline-secondary flex-fill">Analyze Another Ticker</a>
+                <a href="/history" class="btn btn-outline-secondary flex-fill">View History</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

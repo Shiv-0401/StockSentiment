@@ -190,3 +190,95 @@ body {
     color: var(--ss-accent);
     text-decoration: underline;
 }
+
+/* --- Probability gauge -------------------------------------------------------- */
+
+.gauge-wrap {
+    max-width: 22rem;
+    margin: 0 auto;
+}
+
+.gauge-svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.gauge-value {
+    font-size: 2.75rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-top: -1.25rem;
+}
+
+.gauge-value .gauge-unit {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #9a9ab0;
+}
+
+.gauge-caption {
+    font-size: 0.8rem;
+    color: #9a9ab0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* --- SHAP diverging bars -------------------------------------------------------- */
+
+.shap-row {
+    display: grid;
+    grid-template-columns: 9rem 1fr 4.5rem;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.85rem;
+    padding: 0.35rem 0;
+}
+
+.shap-feature-name {
+    color: #cabfff;
+    text-transform: capitalize;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.shap-track {
+    position: relative;
+    height: 0.6rem;
+    background-color: rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+}
+
+.shap-track::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -0.25rem;
+    bottom: -0.25rem;
+    width: 1px;
+    background-color: rgba(255, 255, 255, 0.18);
+}
+
+.shap-bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 999px;
+}
+
+.shap-bar.positive {
+    left: 50%;
+    background-color: #3ddc84;
+}
+
+.shap-bar.negative {
+    right: 50%;
+    background-color: #ff6b6b;
+}
+
+.shap-value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: #9a9ab0;
+}

@@ -198,10 +198,12 @@ def fetch_headlines(ticker, limit=50):
     if not ticker:
         raise ScraperError("A ticker symbol is required.")
 
+    print(f"[scraper] SOURCE CHECK: trying Finviz for {ticker}...", file=sys.stderr)
     finviz_error = None
     try:
         headlines = _fetch_finviz_headlines(ticker, limit)
         if headlines:
+            print(f"[scraper] SOURCE USED: Finviz for {ticker} ({len(headlines)} headlines).", file=sys.stderr)
             return headlines
         finviz_error = "no headlines in the news table"
     except ScraperError as exc:
@@ -210,7 +212,9 @@ def fetch_headlines(ticker, limit=50):
     print(f"[scraper] Finviz failed for {ticker} ({finviz_error}); trying NewsAPI fallback.", file=sys.stderr)
 
     try:
-        return _fetch_newsapi_headlines(ticker, limit)
+        headlines = _fetch_newsapi_headlines(ticker, limit)
+        print(f"[scraper] SOURCE USED: NewsAPI for {ticker} ({len(headlines)} headlines).", file=sys.stderr)
+        return headlines
     except ScraperError as newsapi_exc:
         raise ScraperError(
             f"Could not fetch headlines for {ticker}. "

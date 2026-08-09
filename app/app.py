@@ -25,6 +25,9 @@ from src.sentiment import analyze_headlines, aggregate_daily_sentiment
 from src.prices import get_price_data, PriceFetchError
 from src.correlator import correlate_sentiment_with_price, predict_next_move, CorrelationError
 from src.visualizer import plot_sentiment_vs_price, plot_correlation_heatmap, plot_sentiment_distribution
+from src.feature_builder import build_latest_features
+from src.model import MODEL_PATH, explain_prediction, load_model_bundle
+from src.backtester import run_backtest
 from src import db
 
 app = Flask(__name__)
@@ -32,6 +35,89 @@ app = Flask(__name__)
 db.init_db()
 
 EXAMPLE_TICKERS = ["AAPL", "TSLA", "GOOGL", "MSFT", "AMZN", "NVDA"]
+
+# Loaded lazily on first /predict request and cached — training doesn't
+# happen at request time, so this is just deserializing a pickle.
+_model_bundle = None
+
+
+class PredictionError(Exception):
+    """Raised when /predict can't produce a prediction for a ticker."""
+
+
+def _get_model_bundle():
+    global _model_bundle
+    if _model_bundle is None:
+        if not os.path.exists(MODEL_PATH):
+            raise PredictionError(
+                "No trained model found. Run `python3 src/feature_builder.py` and then "
+                "`python3 src/model.py` to build the feature matrix and train one."
+            )
+        _model_bundle = load_model_bundle()
+    return _model_bundle
+
+
+def _confidence_from_probability(probability):
+    """High/Medium/Low confidence band based on how far the model's
+    probability sits from a coin flip (0.5)."""
+    strength = abs(probability - 0.5)
+    if strength >= 0.15:
+        return "High"
+    elif strength >= 0.07:
+        return "Medium"
+    return "Low"
+
+
+def _run_prediction(ticker):
+    """
+    Build today's feature row for `ticker`, score it with the trained
+    model, and pull the SHAP explanation + this ticker's backtest
+    accuracy. Returns the dict of template variables for predict.html.
+    Raises PredictionError on any failure a user should see explained.
+    """
+    bundle = _get_model_bundle()
+    model = bundle["model"]
+    feature_columns = bundle["feature_columns"]
+
+    try:
+        latest = build_latest_features(ticker)
+    except PriceFetchError as exc:
+        raise PredictionError(str(exc)) from exc
+
+    if latest.empty:
+        raise PredictionError(
+            f"Not enough recent price history for {ticker} to compute all model features "
+            "(needs ~20 trading days of history)."
+        )
+
+    feature_row = latest.iloc[[0]]
+    probability_up = float(model.predict_proba(feature_row[feature_columns])[0][1])
+
+    direction = "UP" if probability_up >= 0.5 else "DOWN"
+    probability_pct = round((probability_up if direction == "UP" else 1 - probability_up) * 100, 1)
+    confidence = _confidence_from_probability(probability_up)
+
+    shap_explanation = explain_prediction(model, feature_row, feature_columns)
+    shap_top = shap_explanation[:8]
+    shap_max_abs = max((abs(item["shap_value"]) for item in shap_top), default=1) or 1
+
+    backtest = run_backtest(ticker=ticker, with_charts=True)
+    if backtest is None:
+        backtest = run_backtest(ticker=None, with_charts=True)
+
+    return {
+        "ticker": ticker,
+        "as_of_date": latest.iloc[0]["Date"],
+        "as_of_close": round(float(latest.iloc[0]["Close"]), 2),
+        "direction": direction,
+        "probability_pct": probability_pct,
+        "probability_up_pct": round(probability_up * 100, 1),
+        "confidence": confidence,
+        "shap_top": shap_top,
+        "shap_max_abs": shap_max_abs,
+        "backtest": backtest,
+        "model_test_metrics": bundle["test_metrics"],
+    }
 
 
 def _run_pipeline(ticker, start_date, end_date):
@@ -144,6 +230,23 @@ def accuracy():
     """Show how often past predictions matched the actual next-day price move."""
     accuracy = db.get_accuracy_stats()
     return render_template("accuracy.html", accuracy=accuracy)
+
+
+@app.route("/predict/<ticker>", methods=["GET"])
+def predict(ticker):
+    """Run the trained XGBoost model on today's features for `ticker` and
+    show the predicted direction, confidence, SHAP explanation, and this
+    ticker's backtested accuracy."""
+    ticker = (ticker or "").strip().upper()
+    if not ticker:
+        return render_template("index.html", example_tickers=EXAMPLE_TICKERS, error="Please enter a stock ticker.")
+
+    try:
+        context = _run_prediction(ticker)
+    except PredictionError as exc:
+        return render_template("index.html", example_tickers=EXAMPLE_TICKERS, error=str(exc))
+
+    return render_template("predict.html", **context)
 
 
 if __name__ == "__main__":
