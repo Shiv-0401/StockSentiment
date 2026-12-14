@@ -3,59 +3,46 @@
 {% block title %}StockSentiment — History{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-    <div class="text-center mb-4">
-        <h1 class="fw-bold">Analysis History</h1>
-        <p class="text-muted">Every sentiment/price run you've done, most recent first.</p>
-    </div>
+<header class="page-head">
+    <span class="kicker">The archive</span>
+    <h1>Analysis History</h1>
+    <p class="deck">Every sentiment and price run you've done, most recent first.</p>
+</header>
 
-    <div class="row justify-content-center">
-        <div class="col-lg-9">
-            {% include "_accuracy_card.html" %}
+{% include "_accuracy_card.html" %}
 
-            <div class="card shadow-sm">
-                <div class="card-body p-0">
-                    {% if analyses %}
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th class="ps-4">Date</th>
-                                    <th>Ticker</th>
-                                    <th>Range</th>
-                                    <th class="text-end">Correlation (r)</th>
-                                    <th class="text-end">Headlines</th>
-                                    <th class="text-end pe-4">Signal</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for row in analyses %}
-                                <tr>
-                                    <td class="ps-4 text-muted">{{ row.created_at }}</td>
-                                    <td class="fw-semibold">{{ row.ticker }}</td>
-                                    <td class="text-muted">{{ row.start_date }} &rarr; {{ row.end_date }}</td>
-                                    <td class="text-end">
-                                        {% if row.correlation_coefficient is not none %}{{ row.correlation_coefficient }}{% else %}n/a{% endif %}
-                                    </td>
-                                    <td class="text-end">{{ row.headline_count }}</td>
-                                    <td class="text-end pe-4">
-                                        <span class="badge prediction-badge-{{ row.prediction_direction }}">
-                                            {{ row.prediction_direction | upper }}
-                                        </span>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                    {% else %}
-                    <div class="text-center text-muted py-5">
-                        No analyses yet. <a href="/">Run your first one</a>.
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-    </div>
+<h2 class="section-head">All runs</h2>
+{% if analyses %}
+<div class="table-scroll">
+    <table class="print-table stack-on-phone">
+        <thead>
+            <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Ticker</th>
+                <th scope="col">Range</th>
+                <th scope="col" class="num">Correlation (r)</th>
+                <th scope="col" class="num">Headlines</th>
+                <th scope="col" class="num">Signal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in analyses %}
+            {% set tone = {'up': 'gain', 'down': 'loss'}.get(row.prediction_direction, 'neutral') %}
+            <tr>
+                <td class="mono cell-muted" data-label="Date">{{ row.created_at }}</td>
+                <th scope="row" class="mono">{{ row.ticker }}</th>
+                <td class="mono cell-muted" data-label="Range">{{ row.start_date }} &rarr; {{ row.end_date }}</td>
+                <td class="mono num" data-label="Correlation (r)">{% if row.correlation_coefficient is not none %}{{ row.correlation_coefficient }}{% else %}n/a{% endif %}</td>
+                <td class="mono num" data-label="Headlines">{{ row.headline_count }}</td>
+                <td class="mono num tone-{{ tone }}" data-label="Signal">
+                    {% if row.prediction_direction == 'up' %}&#9650; {% elif row.prediction_direction == 'down' %}&#9660; {% endif %}{{ row.prediction_direction | upper }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>
+{% else %}
+<p class="empty-note">No analyses yet. <a href="/">Run your first one</a>.</p>
+{% endif %}
 {% endblock %}

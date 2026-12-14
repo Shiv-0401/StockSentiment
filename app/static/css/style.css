@@ -654,6 +654,23 @@ main {
     text-align: right;
 }
 
+.print-table tbody th {
+    font-weight: 600;
+}
+
+.cell-muted {
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.empty-note {
+    font-style: italic;
+    color: var(--muted);
+    padding: 1rem 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+}
+
 .confusion {
     max-width: 30rem;
 }
@@ -898,8 +915,64 @@ main {
         font-size: 0.8rem;
     }
 
+    .figures {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .figures > div:nth-child(odd) {
+        border-left: 0;
+    }
+
+    .figures > div:nth-child(n + 3) {
+        border-top: 1px solid var(--rule);
+    }
+
+    .figures > div:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
     .figures dd {
         font-size: 1.3rem;
+    }
+
+    /* Wide tables become one ruled entry per row, each cell labelled. */
+    .stack-on-phone thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+    }
+
+    .stack-on-phone tr {
+        display: flex;
+        flex-direction: column;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .stack-on-phone th,
+    .stack-on-phone td {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.15rem 0;
+        border: 0;
+        text-align: right;
+    }
+
+    .stack-on-phone th {
+        order: -1;
+        font-size: 1.1rem;
+    }
+
+    .stack-on-phone td::before {
+        content: attr(data-label);
+        font-family: var(--font-body);
+        font-variant-caps: all-small-caps;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        text-align: left;
     }
 
     .field-row {
