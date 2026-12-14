@@ -25,9 +25,9 @@ for everything else.
 | --- | --- |
 | ![Prediction page](docs/screenshots/predict.png) | ![History page](docs/screenshots/history.png) |
 
-| Accuracy | Phone (375px) |
-| --- | --- |
-| ![Accuracy page](docs/screenshots/accuracy.png) | ![Results page on a phone](docs/screenshots/results-mobile.png) |
+| Phone (375px) |
+| --- |
+| ![Results page on a phone](docs/screenshots/results-mobile.png) |
 
 ## Methodology
 
