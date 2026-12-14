@@ -31,7 +31,7 @@ import pandas as pd
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from src.model import load_feature_matrix, load_model_bundle, temporal_train_test_split
-from src.visualizer import ACCENT_GREEN, ACCENT_PURPLE, ACCENT_RED, TEXT_COLOR, _fig_to_base64, _new_figure
+from src.visualizer import ACCENT_GREEN, ACCENT_RED, MUTED_COLOR, TEXT_COLOR, _fig_to_base64, _new_figure
 
 STARTING_CAPITAL = 10_000.0
 
@@ -153,10 +153,10 @@ def plot_cumulative_accuracy(cumulative_rows):
     dates = [row["date"] for row in cumulative_rows]
     accuracy = [row["cumulative_accuracy_pct"] for row in cumulative_rows]
 
-    ax.axhline(50, color="#5a5f73", linewidth=1, linestyle="--")
-    ax.plot(dates, accuracy, color=ACCENT_PURPLE, linewidth=2)
-    ax.set_ylabel("Cumulative Accuracy (%)", color=TEXT_COLOR)
-    ax.set_title("Backtest: Cumulative Prediction Accuracy", color=TEXT_COLOR, fontsize=12, pad=12)
+    ax.axhline(50, color=MUTED_COLOR, linewidth=1, linestyle="--")
+    ax.plot(dates, accuracy, color=TEXT_COLOR, linewidth=1.6)
+    ax.set_ylabel("Cumulative Accuracy (%)")
+    ax.set_title("Backtest: Cumulative Prediction Accuracy", fontsize=13, pad=12)
     ax.set_xticks(dates[:: max(1, len(dates) // 8)])
     ax.tick_params(axis="x", rotation=45)
     return _fig_to_base64(fig)
@@ -169,10 +169,10 @@ def plot_equity_curve(equity_curve, starting_capital=STARTING_CAPITAL):
     capital = [row["capital"] for row in equity_curve]
     color = ACCENT_GREEN if (capital and capital[-1] >= starting_capital) else ACCENT_RED
 
-    ax.axhline(starting_capital, color="#5a5f73", linewidth=1, linestyle="--")
-    ax.plot(dates, capital, color=color, linewidth=2)
-    ax.set_ylabel("Simulated Capital ($)", color=TEXT_COLOR)
-    ax.set_title("Backtest: Long/Short Trading Simulation", color=TEXT_COLOR, fontsize=12, pad=12)
+    ax.axhline(starting_capital, color=MUTED_COLOR, linewidth=1, linestyle="--")
+    ax.plot(dates, capital, color=color, linewidth=1.8)
+    ax.set_ylabel("Simulated Capital ($)")
+    ax.set_title("Backtest: Long/Short Trading Simulation", fontsize=13, pad=12)
     ax.set_xticks(dates[:: max(1, len(dates) // 8)])
     ax.tick_params(axis="x", rotation=45)
     return _fig_to_base64(fig)
