@@ -26,6 +26,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap, to_rgb
+from matplotlib.patches import Patch
 
 # Palette matching the CSS variables in app/static/css/style.css.
 BG_COLOR = "#F4F1EA"       # newsprint
@@ -131,7 +132,7 @@ def plot_sentiment_vs_price(merged_df):
         for value in sentiment
     ]
     ax_sentiment.axhline(0, color=TEXT_COLOR, linewidth=0.8)
-    ax_sentiment.bar(dates, sentiment, color=bar_colors, width=0.6, label="Avg. Sentiment")
+    ax_sentiment.bar(dates, sentiment, color=bar_colors, width=0.6)
     ax_price.plot(
         dates, df["Close"], color=TEXT_COLOR, marker="o",
         markersize=3.5, linewidth=1.6, label="Close Price",
@@ -139,14 +140,20 @@ def plot_sentiment_vs_price(merged_df):
 
     ax_sentiment.set_ylabel("Avg. Compound Sentiment")
     ax_price.set_ylabel("Close Price ($)")
-    ax_sentiment.set_title("Sentiment vs. Price Over Time", fontsize=13, pad=12)
+    ax_sentiment.set_title("Sentiment vs. Price Over Time", fontsize=13, pad=30)
     ax_sentiment.tick_params(axis="x", rotation=45)
 
-    lines_1, labels_1 = ax_sentiment.get_legend_handles_labels()
-    lines_2, labels_2 = ax_price.get_legend_handles_labels()
+    # Bars are colored per day, so the legend gets one swatch per tone.
+    sentiment_handles = [
+        Patch(color=ACCENT_GREEN, label="Positive sentiment"),
+        Patch(color=ACCENT_RED, label="Negative sentiment"),
+    ]
+    price_handles, price_labels = ax_price.get_legend_handles_labels()
     ax_sentiment.legend(
-        lines_1 + lines_2, labels_1 + labels_2,
-        loc="lower right", bbox_to_anchor=(1, 1.01), ncol=2, fontsize=9,
+        sentiment_handles + price_handles,
+        [h.get_label() for h in sentiment_handles] + price_labels,
+        loc="lower left", bbox_to_anchor=(0, 1.0), ncol=3, fontsize=9,
+        borderaxespad=0.2, handlelength=1.6, columnspacing=1.5,
     )
 
     return _fig_to_base64(fig)
