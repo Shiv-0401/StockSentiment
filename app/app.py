@@ -13,6 +13,7 @@ Every run's summary is saved to SQLite so /history can list past runs.
 
 import os
 import sys
+from datetime import date
 
 from flask import Flask, render_template, request
 
@@ -39,6 +40,12 @@ EXAMPLE_TICKERS = ["AAPL", "TSLA", "GOOGL", "MSFT", "AMZN", "NVDA"]
 # Loaded lazily on first /predict request and cached — training doesn't
 # happen at request time, so this is just deserializing a pickle.
 _model_bundle = None
+
+
+@app.context_processor
+def inject_masthead_context():
+    """Template-only values for the masthead in base.html."""
+    return {"today": date.today()}
 
 
 class PredictionError(Exception):
