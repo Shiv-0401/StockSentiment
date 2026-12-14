@@ -44,8 +44,15 @@ _model_bundle = None
 
 @app.context_processor
 def inject_masthead_context():
-    """Template-only values for the masthead in base.html."""
-    return {"today": date.today()}
+    """Template-only values for the masthead and ticker tape in base.html:
+    today's date, and the most recent sentiment score per ticker from
+    past analyses (read-only)."""
+    latest_by_ticker = {}
+    for row in db.list_analyses():
+        if row["ticker"] not in latest_by_ticker and row["latest_compound"] is not None:
+            latest_by_ticker[row["ticker"]] = row["latest_compound"]
+    tape_items = list(latest_by_ticker.items())[:12]
+    return {"today": date.today(), "tape_items": tape_items}
 
 
 class PredictionError(Exception):

@@ -34,6 +34,32 @@
         </div>
     </header>
 
+    {% if tape_items %}
+    <section class="tape" aria-label="Latest sentiment by ticker" tabindex="0">
+        <ul class="visually-hidden">
+            {% for symbol, score in tape_items %}
+            <li>{{ symbol }}: sentiment {{ "%+.3f"|format(score) }}</li>
+            {% endfor %}
+        </ul>
+        {# Decorative scrolling copy: each half repeats the items so it is wider
+           than any screen, and the second half makes the loop seamless. #}
+        {% set repeats = (16 // tape_items|length) + 1 %}
+        <div class="tape-track" aria-hidden="true">
+            {% for copy in range(2) %}
+            <ul class="tape-list{% if copy %} tape-list-copy{% endif %}">
+                {% for symbol, score in tape_items * repeats %}
+                {% set tone = 'gain' if score > 0 else ('loss' if score < 0 else 'neutral') %}
+                <li class="tape-item tone-{{ tone }}">
+                    <span class="tape-symbol">{{ symbol }}</span>
+                    <span>{% if score > 0 %}&#9650;{% elif score < 0 %}&#9660;{% else %}&#9632;{% endif %}&nbsp;{{ "%+.3f"|format(score) }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
     <main>
         <div class="wrap">
             {% block content %}{% endblock %}
