@@ -445,6 +445,158 @@ main {
     margin-bottom: 0.25rem;
 }
 
+/* --- Report pages: lead, data box, columns ------------------------------------------ */
+
+.ticker-head {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.lead-grid {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+.signal {
+    border-top: 4px solid currentColor;
+    padding-top: 0.75rem;
+}
+
+.signal-call {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(2.5rem, 8vw, 4rem);
+    line-height: 1;
+    margin-bottom: 0.75rem;
+}
+
+.signal-call .mono {
+    font-size: 0.6em;
+    vertical-align: 0.2em;
+}
+
+.signal-detail,
+.signal .kicker {
+    color: var(--ink);
+}
+
+.data-box {
+    background-color: var(--surface);
+    border: 1px solid var(--ink);
+    padding: 1rem 1.25rem;
+}
+
+.data-box-head {
+    font-size: 1.1rem;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 0.4rem;
+}
+
+.data-list {
+    margin: 0;
+}
+
+.data-list > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--rule);
+}
+
+.data-list > div:last-child {
+    border-bottom: 0;
+}
+
+.data-list dt {
+    color: var(--muted);
+}
+
+.data-list dd {
+    margin: 0;
+    font-weight: 500;
+    text-align: right;
+}
+
+.columns-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 2rem;
+}
+
+.columns-2 > * + * {
+    border-left: 1px solid var(--rule);
+    padding-left: 2rem;
+}
+
+.column-head {
+    font-size: 1.2rem;
+    font-style: italic;
+    font-family: var(--font-body);
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+/* Headlines as a news column, each with its score set in the left margin. */
+.news-column {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.news-column li {
+    display: grid;
+    grid-template-columns: 4.25rem 1fr;
+    gap: 0.75rem;
+    align-items: baseline;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--rule);
+}
+
+.news-column a {
+    color: var(--ink);
+    text-decoration: none;
+    line-height: 1.35;
+}
+
+.news-column a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.margin-score {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: right;
+}
+
+/* --- Charts ---------------------------------------------------------------------------- */
+
+.chart {
+    margin: 0 0 1.75rem;
+}
+
+.chart img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+}
+
+.chart figcaption {
+    font-size: 0.9rem;
+    color: var(--muted);
+    padding-top: 0.4rem;
+}
+
+.chart figcaption strong {
+    color: var(--ink);
+}
+
 /* --- Loading overlay ---------------------------------------------------------------- */
 
 .loading-overlay {
@@ -525,8 +677,15 @@ main {
     }
 
     .field-row,
-    .columns-3 {
+    .columns-3,
+    .columns-2,
+    .lead-grid {
         grid-template-columns: 1fr;
+    }
+
+    .columns-2 > * + * {
+        border-left: 0;
+        padding-left: 0;
     }
 
     .field-row {
