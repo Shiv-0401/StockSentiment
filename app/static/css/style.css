@@ -573,6 +573,210 @@ main {
     text-align: right;
 }
 
+.section-note {
+    color: var(--muted);
+    max-width: 46rem;
+}
+
+/* --- Figures row and ruled tables ------------------------------------------------------- */
+
+.figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    margin: 0 0 1.5rem;
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+}
+
+.figures > div {
+    padding: 0.75rem 1rem;
+    border-left: 1px solid var(--rule);
+}
+
+.figures > div:first-child {
+    border-left: 0;
+}
+
+.figures dt {
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+}
+
+.figures dd {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 500;
+}
+
+.table-scroll {
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+}
+
+.print-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    font-size: 0.95rem;
+}
+
+.print-table caption {
+    caption-side: top;
+    text-align: left;
+    font-style: italic;
+    color: var(--muted);
+    padding-bottom: 0.4rem;
+}
+
+.print-table th,
+.print-table td {
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    vertical-align: baseline;
+    border-bottom: 1px solid var(--rule);
+}
+
+.print-table thead th {
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+    border-bottom: 1px solid var(--ink);
+    white-space: nowrap;
+}
+
+.print-table tbody tr:hover {
+    background-color: var(--surface);
+}
+
+.print-table .num {
+    text-align: right;
+}
+
+.confusion {
+    max-width: 30rem;
+}
+
+.confusion td {
+    text-align: center;
+}
+
+/* --- Probability meter ------------------------------------------------------------------ */
+
+.meter {
+    margin: 0;
+    padding: 2.25rem 0.25rem 0;
+}
+
+.meter-scale {
+    position: relative;
+    height: 0.6rem;
+    border-bottom: 2px solid var(--ink);
+    /* tick marks every 10%, with taller ticks at the ends and the midpoint */
+    background-image:
+        linear-gradient(var(--ink), var(--ink)),
+        linear-gradient(var(--ink), var(--ink)),
+        linear-gradient(var(--ink), var(--ink)),
+        repeating-linear-gradient(to right, var(--ink) 0 1px, transparent 1px 10%);
+    background-size: 1px 100%, 1px 100%, 1px 100%, 100% 50%;
+    background-position: left bottom, center bottom, right bottom, left bottom;
+    background-repeat: no-repeat;
+}
+
+.meter-marker {
+    position: absolute;
+    bottom: -0.5rem;
+    width: 0;
+    height: 1.6rem;
+    border-left: 2px solid var(--ink);
+    transform: translateX(-1px);
+}
+
+.meter-flag {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    padding-bottom: 0.15rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.meter-ends {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.08em;
+}
+
+.meter figcaption {
+    text-align: center;
+    font-style: italic;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+}
+
+/* --- SHAP diverging bars ---------------------------------------------------------------- */
+
+.shap-list {
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    padding: 0.5rem 0;
+}
+
+.shap-row {
+    display: grid;
+    grid-template-columns: 10rem 1fr 5rem;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    padding: 0.3rem 0;
+}
+
+.shap-feature-name {
+    text-transform: capitalize;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.shap-track {
+    position: relative;
+    height: 0.7rem;
+}
+
+.shap-track::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -0.3rem;
+    bottom: -0.3rem;
+    border-left: 1px solid var(--ink);
+}
+
+.shap-bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+}
+
+.shap-bar.positive {
+    left: 50%;
+    background-color: var(--gain);
+}
+
+.shap-bar.negative {
+    right: 50%;
+    background-color: var(--loss);
+}
+
+.shap-value {
+    text-align: right;
+    color: var(--muted);
+}
+
 /* --- Charts ---------------------------------------------------------------------------- */
 
 .chart {
@@ -686,6 +890,16 @@ main {
     .columns-2 > * + * {
         border-left: 0;
         padding-left: 0;
+    }
+
+    .shap-row {
+        grid-template-columns: 6.5rem 1fr 4.25rem;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+    }
+
+    .figures dd {
+        font-size: 1.3rem;
     }
 
     .field-row {
