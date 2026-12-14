@@ -7,6 +7,28 @@ It's a small research/education tool for exploring the "does the news
 move the stock" question — **it is not a trading system and its
 predictions are not financial advice.**
 
+## Design
+
+The interface is set like the financial pages of a printed newspaper:
+newsprint paper, a Playfair Display masthead over a thin double rule, a
+ticker tape of recent sentiment readings, and headlines laid out as a
+news column with their scores set in the margin. Numbers (tickers,
+scores, prices) are in IBM Plex Mono, body text in Source Serif 4, and
+color is kept for meaning only: green for bullish, red for bearish, ink
+for everything else.
+
+| Front page | Results |
+| --- | --- |
+| ![Front page](docs/screenshots/home.png) | ![Results page](docs/screenshots/results.png) |
+
+| Model prediction | History |
+| --- | --- |
+| ![Prediction page](docs/screenshots/predict.png) | ![History page](docs/screenshots/history.png) |
+
+| Accuracy | Phone (375px) |
+| --- | --- |
+| ![Accuracy page](docs/screenshots/accuracy.png) | ![Results page on a phone](docs/screenshots/results-mobile.png) |
+
 ## Methodology
 
 1. **Scrape** — `src/scraper.py` fetches recent headlines for a ticker
@@ -70,7 +92,7 @@ StockSentiment/
 │   └── db.py             # SQLite persistence for analysis history
 ├── app/
 │   ├── app.py             # Flask routes (/, /analyze, /history)
-│   ├── templates/         # Bootstrap 5 dark-theme HTML
+│   ├── templates/         # Jinja templates (newsprint theme)
 │   └── static/             # CSS + JS
 ├── notebooks/               # ad-hoc analysis / exploration
 └── requirements.txt
